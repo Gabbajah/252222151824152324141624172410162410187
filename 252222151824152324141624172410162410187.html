@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caesar Nightmare</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: white;
+        font-family: Arial, sans-serif;
+        flex-direction: column;
+        overflow: hidden;
+        transition: background 0.1s;
+    }
+
+    /* INTRO GLITCH */
+    #intro {
+        font-size: 60px;
+        font-weight: bold;
+        position: relative;
+        color: black;
+        animation: glitch 0.4s infinite;
+    }
+
+    @keyframes glitch {
+        0% { text-shadow: 3px 3px red; transform: translate(0); }
+        25% { text-shadow: -3px -3px darkred; transform: translate(-2px,2px); }
+        50% { text-shadow: 3px -3px red; transform: translate(2px,-2px); }
+        75% { text-shadow: -3px 3px darkred; transform: translate(-2px,-2px); }
+        100% { text-shadow: 3px 3px red; transform: translate(0); }
+    }
+
+    #number {
+        font-size: 130px;
+        font-weight: bold;
+        display: none;
+        opacity: 0;
+        color: black;
+    }
+
+    .flash {
+        background: red !important;
+    }
+
+    .blink-red {
+        animation: blinkRed 0.4s;
+    }
+
+    @keyframes blinkRed {
+        0% { opacity: 0; color: black; }
+        50% { opacity: 1; color: red; }
+        100% { opacity: 0; color: black; }
+    }
+
+    .shake {
+        animation: shake 0.3s;
+    }
+
+    @keyframes shake {
+        0% { transform: translate(0); }
+        25% { transform: translate(-5px,5px); }
+        50% { transform: translate(5px,-5px); }
+        75% { transform: translate(-5px,-5px); }
+        100% { transform: translate(0); }
+    }
+
+    #cake {
+        display: none;
+        width: 230px;
+        margin-top: 20px;
+        filter: brightness(0.8);
+    }
+
+    canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="intro">Caesar Chiper</div>
+<div id="number"></div>
+<img id="cake" src="https://cdn-icons-png.flaticon.com/512/616/616490.png" alt="Cake">
+<canvas id="confetti"></canvas>
+
+<script>
+    const intro = document.getElementById("intro");
+    const numberElement = document.getElementById("number");
+    const cake = document.getElementById("cake");
+    const body = document.body;
+
+    const numbers = ["20", "12", "23"];
+    let index = 0;
+
+    // SOUND GLITCH
+    const audio = new Audio("https://www.soundjay.com/button/beep-07.wav");
+
+    setTimeout(() => {
+        intro.style.display = "none";
+        numberElement.style.display = "block";
+        showNumber();
+    }, 3000);
+
+    function showNumber() {
+        if (index < numbers.length) {
+            numberElement.textContent = numbers[index];
+
+            body.classList.add("flash");
+            body.classList.add("shake");
+            numberElement.classList.add("blink-red");
+
+            audio.play();
+
+            setTimeout(() => {
+                body.classList.remove("flash");
+                body.classList.remove("shake");
+                numberElement.classList.remove("blink-red");
+                numberElement.style.opacity = 1;
+            }, 400);
+
+            index++;
+            setTimeout(showNumber, 1300);
+        } else {
+            numberElement.style.color = "red";
+            setTimeout(() => {
+                numberElement.style.display = "none";
+                cake.style.display = "block";
+                startConfetti();
+            }, 1000);
+        }
+    }
+
+    // SIMPLE RED CONFETTI
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let pieces = [];
+
+    function startConfetti() {
+        for (let i = 0; i < 100; i++) {
+            pieces.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 5 + 2,
+                speed: Math.random() * 3 + 1
+            });
+        }
+        animateConfetti();
+    }
+
+    function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "red";
+        pieces.forEach(p => {
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+            p.y += p.speed;
+            if (p.y > canvas.height) p.y = 0;
+        });
+        requestAnimationFrame(animateConfetti);
+    }
+</script>
+
+</body>
+</html>
